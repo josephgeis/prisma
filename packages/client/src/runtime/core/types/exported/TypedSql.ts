@@ -1,6 +1,7 @@
 type TypedSqlInternal = {
   sql: string
   values: readonly unknown[]
+  parameterNames: readonly String[]
 }
 
 const internals = new WeakMap<TypedSql<any, any>, TypedSqlInternal>()

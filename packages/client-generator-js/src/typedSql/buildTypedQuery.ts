@@ -62,15 +62,26 @@ export function buildTypedQueryCjs({ query, runtimeBase, runtimeName }: BuildTyp
   const writer = new Writer(0, undefined)
   writer.writeLine('"use strict"')
   writer.writeLine(`const { makeTypedQueryFactory: $mkFactory } = require("${runtimeBase}/${runtimeName}")`)
+
+  const parameterNames = query.parameters.map((p) => p.name)
+  const parameterNamesJson = JSON.stringify(parameterNames)
+
   // https://github.com/javascript-compiler-hints/compiler-notations-spec/blob/main/pure-notation-spec.md
-  writer.writeLine(`exports.${query.name} = /*#__PURE__*/ $mkFactory(${JSON.stringify(query.source)})`)
+  writer.writeLine(
+    `exports.${query.name} = /*#__PURE__*/ $mkFactory(${JSON.stringify(query.source)}, ${parameterNamesJson})`,
+  )
   return writer.toString()
 }
 
 export function buildTypedQueryEsm({ query, runtimeBase, runtimeName }: BuildTypedQueryOptions) {
   const writer = new Writer(0, undefined)
   writer.writeLine(`import { makeTypedQueryFactory as $mkFactory } from "${runtimeBase}/${runtimeName}"`)
+
+  const parameterNames = query.parameters.map((p) => p.name)
+  const parameterNamesJson = JSON.stringify(parameterNames)
   // https://github.com/javascript-compiler-hints/compiler-notations-spec/blob/main/pure-notation-spec.md
-  writer.writeLine(`export const ${query.name} = /*#__PURE__*/ $mkFactory(${JSON.stringify(query.source)})`)
+  writer.writeLine(
+    `export const ${query.name} = /*#__PURE__*/ $mkFactory(${JSON.stringify(query.source)}, ${parameterNamesJson})`,
+  )
   return writer.toString()
 }

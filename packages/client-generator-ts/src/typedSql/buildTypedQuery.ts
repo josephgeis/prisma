@@ -36,6 +36,9 @@ export function buildTypedQuery({ query, runtimeBase, runtimeName, enums, import
     }
   }
 
+  const parameterNames = query.parameters.map((p) => p.name)
+  const parameterNamesArg = ts.arrayLiteral(parameterNames.map((name) => ts.stringLiteral(name)))
+
   factoryType.setReturnType(
     ts
       .namedType('$runtime.TypedSql')
@@ -52,6 +55,7 @@ export function buildTypedQuery({ query, runtimeBase, runtimeName, enums, import
             ts
               .functionCall('$runtime.makeTypedQueryFactory')
               .addArgument(ts.stringLiteral(query.source).asValue())
+              .addArgument(parameterNamesArg.asValue())
               .as(factoryType),
           ),
       )
